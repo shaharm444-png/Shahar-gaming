@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07070f">
+<title>SHAHAR GAMING – קהילת גיימרים</title>
+<style>
+:root{--bg:#07070f;--card:#12122a;--card2:#1a1a3a;--line:#2b2b55;--tx:#eef0ff;--mut:#9aa0cf;--blue:#3b82f6;--pur:#8b5cf6;--grad:linear-gradient(135deg,#3b82f6,#8b5cf6);color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(1000px 500px at 80% -10%,#2a1b6b55,transparent),var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;line-height:1.5}
+header{position:sticky;top:0;z-index:5;background:#0a0a1ccc;backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0)}
+.bar{max-width:980px;margin:auto;display:flex;align-items:center;gap:10px;padding:10px 14px;flex-wrap:wrap}
+.logo{font-weight:900;font-size:20px;letter-spacing:1px;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;cursor:pointer;direction:ltr}
+.logo b{-webkit-text-fill-color:var(--tx)}
+nav{display:flex;gap:6px;flex:1;overflow-x:auto}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card2);color:var(--tx);border-radius:10px;padding:7px 13px;transition:.15s;white-space:nowrap}
+button:hover{border-color:var(--pur);transform:translateY(-1px)}button:disabled{opacity:.5}
+.pri{background:var(--grad);border:0;font-weight:700}.dng{border-color:#7f1d1d;color:#fca5a5}.on{border-color:var(--blue);background:#1e2a5a}
+main{max-width:980px;margin:auto;padding:14px 14px calc(30px + env(safe-area-inset-bottom,0))}
+.hero{border-radius:18px;padding:26px 20px;background:linear-gradient(135deg,#1d3a8a99,#5b21b699),var(--card);border:1px solid var(--line);margin-bottom:14px;animation:in .5s}
+.hero h1{margin:0 0 6px;font-size:clamp(24px,5vw,38px)}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0;animation:in .3s}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.chip{border-radius:99px;padding:4px 12px;font-size:14px}
+.av{width:36px;height:36px;border-radius:50%;background:var(--grad);display:grid;place-items:center;font-size:19px;flex:none}
+.mut{color:var(--mut);font-size:13px}
+input,textarea,select{width:100%;font:inherit;color:var(--tx);background:#0b0b20;border:1px solid var(--line);border-radius:10px;padding:9px;margin:3px 0}
+textarea{min-height:80px;resize:vertical}
+.media{max-width:100%;border-radius:12px;margin:8px 0;max-height:420px}
+.rx button{padding:3px 9px;font-size:14px}.rx .mine{border-color:var(--pur);background:#2a1f5a}
+.cm{border-inline-start:2px solid var(--line);padding-inline-start:10px;margin:8px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.stat{background:var(--card2);border-radius:12px;padding:12px;text-align:center}.stat b{display:block;font-size:26px}
+.tag{font-size:12px;background:#2a1f5a;border-radius:6px;padding:1px 7px}
+.toast{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom,0));inset-inline:16px;max-width:420px;margin:auto;background:var(--card2);border:1px solid var(--pur);border-radius:12px;padding:10px 14px;z-index:9}
+.login{text-align:center;padding:40px 16px}
+@media(max-width:560px){.logo{font-size:17px}}
+</style>
+</head>
+<body>
+<header><div class="bar"><div class="logo" onclick="go('home')">SHAHAR <b>GAMING</b></div><nav id="nav"></nav><div id="who" class="row"></div></div></header>
+<main id="app"><div class="card">טוען…</div></main>
+<script>
+const RX=[['👍','אהבתי'],['❤️','מדהים'],['😂','מצחיק'],['🔥','מטורף'],['😮','וואו'],['😢','עצוב']];
+const EMO=['😀','😂','🔥','🎮','👑','💜','😮','👏'],AVS=['🎮','👾','🦊','🐉','🚀','⚡','🐺','🤖'];
+let me=null,CATS=[],view={n:'home'},un=0;
+const $=s=>document.querySelector(s);
+function h(t,p,...k){const e=document.createElement(t);for(const a in p||{}){const v=p[a];if(a.startsWith('on'))e[a]=v;else if(a==='class')e.className=v;else if(v!==false&&v!=null)e.setAttribute(a,v)}k.flat().forEach(x=>x!=null&&x!==false&&e.append(x.nodeType?x:document.createTextNode(x)));return e}
+const fmt=t=>new Date(t).toLocaleString('he-IL',{dateStyle:'short',timeStyle:'short'});
+function toast(m){const t=h('div',{class:'toast'},m);document.body.append(t);setTimeout(()=>t.remove(),3500)}
+async function api(p,m='GET',b){const o={method:m,headers:{'X-App':'1'}};if(b instanceof Blob){o.body=b;o.headers['Content-Type']=b.type}else if(b){o.body=JSON.stringify(b);o.headers['Content-Type']='application/json'}
+  const r=await fetch(p,o);let d={};try{d=await r.json()}catch(e){}if(!r.ok){toast(d.error||'שגיאה');throw new Error(d.error)}return d}
+const safe=f=>async(...a)=>{try{return await f(...a)}catch(e){}};
+const av=(a)=>h('div',{class:'av'},a||'🎮');
+const mediaEl=id=>id?h('img',{class:'media',src:'/media/'+id,alt:'',loading:'lazy'}):null;
+async function upload(f){if(!f)return null;const r=await api('/api/upload','POST',f);return r.id}
+function go(n,x){view={n,x};render();scrollTo(0,0)}
+
+async function boot(){
+  const d=await fetch('/api/me',{headers:{'X-App':'1'}}).then(r=>r.json());me=d.me;CATS=d.cats;
+  if(new URLSearchParams(location.search).get('err'))toast('ההתחברות נכשלה, נסה שוב');
+  render();
+}
+async function render(){
+  const a=$('#app');
+  if(!me){$('#nav').replaceChildren();$('#who').replaceChildren();a.replaceChildren(h('div',{class:'hero'},h('h1',{},'SHAHAR GAMING'),h('div',{},'הקהילה של הגיימרים בעברית. חדשות, טיפים ודיבורים על המשחקים שאתם אוהבים.')),
+    h('div',{class:'card login'},h('h2',{},'ברוכים הבאים 👾'),h('p',{class:'mut'},'כדי לקרוא, להגיב ולהציע פרסומים צריך להתחבר. אנחנו לא מציגים אימייל או מידע אישי לאחרים.'),h('button',{class:'pri',onclick:()=>location.href='/auth/google'},'התחברות עם Google'),h('p',{class:'mut'},'בהתחברות אתה מסכים לכללי הקהילה: כבוד לכולם, בלי ספאם ובלי מידע אישי.')));return}
+  try{un=(await api('/api/notifications')).filter(n=>!n.read).length}catch(e){}
+  const items=[['home','בית'],['search','חיפוש'],['suggest','הצע פרסום'],['notes','התראות'+(un?' ('+un+')':'')]];if(me.role==='admin')items.push(['admin','ניהול']);
+  $('#nav').replaceChildren(...items.map(([k,l])=>h('button',{class:view.n===k?'on':'',onclick:()=>go(k)},l)));
+  $('#who').replaceChildren(h('button',{onclick:()=>go('profile',me.id)},me.av+' '+me.name),h('button',{onclick:async()=>{await api('/auth/logout','POST');me=null;render()}},'יציאה'));
+  if(!me.setup&&view.n!=='setup')view={n:'setup'};
+  const f={setup:vSetup,home:vHome,cat:vHome,search:vSearch,suggest:vSuggest,notes:vNotes,profile:vProfile,admin:vAdmin}[view.n]||vHome;
+  a.replaceChildren(await f().catch(()=>h('div',{class:'card'},'שגיאה בטעינה')));
+}
+async function vSetup(){
+  const n=h('input',{value:me.name,maxlength:20});let pick=me.av||'🎮';
+  const row=h('div',{class:'row'},AVS.map(x=>h('button',{class:x===pick?'on':'',onclick:e=>{pick=x;[...row.children].forEach(c=>c.classList.remove('on'));e.target.classList.add('on')}},x)));
+  return h('div',{class:'card'},h('h2',{},'בחר שם משתמש ואווטאר'),h('p',{class:'mut'},'אל תכתוב שם מלא, כתובת, אימייל או טלפון.'),n,h('p',{},'אווטאר:'),row,h('p',{}),h('button',{class:'pri',onclick:safe(async()=>{await api('/api/me','PUT',{name:n.value,av:pick});const d=await api('/api/me');me=d.me;go('home')})},'בואו נתחיל'));
+}
+function postCard(p,reload){
+  const c=h('div',{class:'card'});
+  const draw=()=>{
+    c.replaceChildren(
+    h('div',{class:'row'},av(p.av),h('div',{},h('b',{},p.name),' ',h('div',{class:'mut'},fmt(p.created))),h('span',{class:'tag',style:'margin-inline-start:auto;cursor:pointer',onclick:()=>go('cat',p.cat)},p.cat)),
+    h('h3',{style:'margin:10px 0 4px'},p.title),h('div',{style:'white-space:pre-wrap'},p.body),mediaEl(p.media_id),
+    h('div',{class:'row rx'},RX.map(([e,l])=>h('button',{title:l,class:p.mine===e?'mine':'',onclick:safe(async()=>{const off=p.mine===e;await api('/api/posts/'+p.id+'/react','PUT',{emoji:off?null:e});if(p.mine)p.rx[p.mine]=(p.rx[p.mine]||1)-1;if(!off)p.rx[e]=(p.rx[e]||0)+1;p.mine=off?null:e;draw()})},e+' '+(p.rx[e]||0)))),
+    h('div',{class:'row',style:'margin-top:8px'},h('button',{onclick:()=>toggle()},'💬 '+p.cc+' תגובות'),h('button',{onclick:async()=>{const t=p.title+' – SHAHAR GAMING';try{if(navigator.share)await navigator.share({title:t,url:location.origin});else{await navigator.clipboard.writeText(t+' '+location.origin);toast('הקישור הועתק')}}catch(e){}}},'🔗 שיתוף'),h('button',{onclick:()=>report('post',p.id,p.title,c)},'🚩'),
+      me.role==='admin'?h('button',{class:'dng',onclick:safe(async()=>{await api('/api/posts/'+p.id,'DELETE');c.remove()})},'מחק'):null),box)};
+  const box=h('div');let open=false;
+  const toggle=safe(async()=>{open=!open;if(!open){box.replaceChildren();return}const l=await api('/api/posts/'+p.id+'/comments');box.replaceChildren(comments(p,l,async()=>{const l2=await api('/api/posts/'+p.id+'/comments');p.cc=l2.length;draw();open=false;toggle()}))});
+  draw();return c;
+}
+function report(type,id,label,where){
+  const s=h('select',{},['ספאם','תוכן פוגעני','מידע אישי','אחר'].map(x=>h('option',{},x)));
+  const b=h('div',{class:'card'},h('b',{},'דיווח'),s,h('div',{class:'row'},h('button',{class:'pri',onclick:safe(async()=>{await api('/api/reports','POST',{type,target_id:id,label,reason:s.value});b.remove();toast('תודה, הדיווח נשלח למנהלים')})},'שלח'),h('button',{onclick:()=>b.remove()},'ביטול')));
+  where.prepend(b);
+}
+function comments(p,l,reload){
+  const w=h('div',{class:'cm'});
+  const one=c=>{const el=h('div',{class:'cm'},h('div',{class:'row'},av(c.av),h('b',{},c.name),c.adm?h('span',{class:'tag'},'מנהל'):null,h('span',{class:'mut'},fmt(c.created))),h('div',{style:'white-space:pre-wrap'},c.body),
+    h('div',{class:'row'},c.parent_id?null:h('button',{onclick:()=>el.append(form(p,c.id,reload))},'השב'),h('button',{onclick:()=>report('comment',c.id,c.body.slice(0,80),el)},'🚩'),(c.uid===me.id||me.role==='admin')?h('button',{class:'dng',onclick:safe(async()=>{await api('/api/comments/'+c.id,'DELETE');reload()})},'מחק'):null));
+    l.filter(r=>r.parent_id===c.id).forEach(r=>el.append(one(r)));return el};
+  l.filter(c=>!c.parent_id).forEach(c=>w.append(one(c)));w.append(form(p,null,reload));return w;
+}
+function form(p,par,reload){
+  const t=h('textarea',{placeholder:par?'כתוב תשובה…':'כתוב תגובה…',maxlength:500});
+  return h('div',{style:'margin-top:8px'},t,h('div',{class:'row'},EMO.map(e=>h('button',{onclick:()=>{t.value+=e;t.focus()}},e)),h('button',{class:'pri',style:'margin-inline-start:auto',onclick:safe(async e=>{const b=e.target;if(!t.value.trim())return;b.disabled=true;try{await api('/api/comments','POST',{post_id:p.id,parent_id:par,body:t.value});reload()}finally{b.disabled=false}})},'שלח')));
+}
+function feed(params){
+  const w=h('div'),more=h('button',{style:'display:none;margin:10px auto'},'טען עוד');let last=null;
+  const load=safe(async()=>{const qs=new URLSearchParams({...params,...(last?{before:last}:{})});const l=await api('/api/posts?'+qs);
+    if(!l.length&&!last)w.append(h('div',{class:'card mut'},'אין פרסומים כאן עדיין.'));l.forEach(p=>w.append(postCard(p)));if(l.length)last=l[l.length-1].created;more.style.display=l.length===20?'block':'none';w.append(more)});
+  more.onclick=load;load();return w;
+}
+async function vHome(){
+  const cat=view.n==='cat'?view.x:null,w=h('div');
+  if(!cat){const f=await api('/api/featured');
+    w.append(h('div',{class:'hero'},h('h1',{},'SHAHAR GAMING'),h('div',{},'הקהילה של הגיימרים: חדשות, טיפים ודיבורים על המשחקים שאתם אוהבים 🎮')),
+      h('div',{class:'mut'},'משחקים פופולריים'),h('div',{class:'chips'},CATS.map(c=>h('button',{class:'chip',onclick:()=>go('cat',c)},c+' · '+((f.pop.find(x=>x.cat===c)||{}).n||0)))));
+    if(f.post)w.append(h('div',{class:'mut'},'⭐ מומלץ'),postCard(f.post));w.append(h('h3',{},'פרסומים אחרונים'),feed({}));}
+  else w.append(h('h2',{},cat),h('div',{class:'chips'},h('button',{class:'chip',onclick:()=>go('home')},'← חזרה'),CATS.map(c=>h('button',{class:'chip '+(c===cat?'on':''),onclick:()=>go('cat',c)},c))),feed({cat}));
+  return w;
+}
+async function vSearch(){
+  const q=h('input',{placeholder:'חפש לפי משחק, כותרת, תוכן או שם משתמש'}),c=h('select',{},h('option',{value:''},'כל הקטגוריות'),CATS.map(x=>h('option',{},x))),d=h('select',{},[['','כל הזמנים'],['1','24 שעות'],['7','שבוע'],['30','חודש']].map(([v,l])=>h('option',{value:v},l)));
+  const out=h('div');let t;const run=()=>{clearTimeout(t);t=setTimeout(()=>out.replaceChildren(feed({q:q.value,cat:c.value,days:d.value})),300)};
+  [q,c,d].forEach(x=>x.oninput=run);out.append(feed({}));return h('div',{},h('div',{class:'card'},q,h('div',{class:'row'},c,d)),out);
+}
+function composer(opts){
+  const t=h('input',{placeholder:'כותרת',maxlength:100}),b=h('textarea',{placeholder:'תוכן',maxlength:3000}),c=h('select',{},CATS.map(x=>h('option',{},x))),f=h('input',{type:'file',accept:'image/png,image/jpeg,image/gif,image/webp'});
+  if(opts.init){t.value=opts.init.title;b.value=opts.init.body;c.value=opts.init.cat}
+  return h('div',{class:'card'},h('b',{},opts.title),t,b,c,h('p',{class:'mut'},'תמונה (אופציונלי, עד 3MB)'),f,h('button',{class:'pri',style:'margin-top:10px',onclick:safe(async e=>{const bt=e.target;bt.disabled=true;try{const media_id=await upload(f.files[0]);await api(opts.url,opts.method,{title:t.value,body:b.value,cat:c.value,media_id});toast(opts.ok);opts.done()}finally{bt.disabled=false}})},opts.btn));
+}
+async function vSuggest(){
+  const mine=await api('/api/suggestions/mine');
+  return h('div',{},h('h2',{},'הצע פרסום'),h('p',{class:'mut'},'ההצעה תעבור אישור של מנהל לפני שתעלה לאתר.'),composer({title:'הצעה חדשה',url:'/api/suggestions',method:'POST',btn:'שלח הצעה',ok:'ההצעה נשלחה לאישור',done:()=>go('suggest')}),
+    h('h3',{},'ההצעות שלי'),...(mine.length?mine.map(s=>h('div',{class:'card'},h('b',{},s.title),' ',h('span',{class:'tag'},{pending:'ממתין',approved:'אושר',rejected:'נדחה'}[s.status]),h('div',{class:'mut'},s.cat+' · '+fmt(s.created)))):[h('div',{class:'mut'},'עוד לא שלחת הצעות')]));
+}
+async function vNotes(){
+  const l=await api('/api/notifications');
+  return h('div',{},h('div',{class:'row'},h('h2',{},'התראות'),h('button',{onclick:safe(async()=>{await api('/api/notifications/read','POST');render()})},'סמן הכל כנקרא')),...(l.length?l.map(n=>h('div',{class:'card',style:n.read?'opacity:.6':'border-color:var(--pur)'},n.text,h('div',{class:'mut'},fmt(n.created)))):[h('div',{class:'card mut'},'אין התראות')]));
+}
+async function vProfile(){
+  const id=view.x||me.id,d=await api('/api/users/'+id),own=id===me.id,n=h('input',{value:d.user.name,maxlength:20});let pick=d.user.av;
+  const row=h('div',{class:'row'},AVS.map(x=>h('button',{class:x===pick?'on':'',onclick:e=>{pick=x;[...row.children].forEach(c=>c.classList.remove('on'));e.target.classList.add('on')}},x)));
+  return h('div',{},h('div',{class:'card row'},h('div',{class:'av',style:'width:64px;height:64px;font-size:34px'},d.user.av),h('div',{},h('h2',{style:'margin:0'},d.user.name),h('div',{class:'mut'},'הצטרף ב-'+fmt(d.user.created)))),
+    own?h('div',{class:'card'},h('b',{},'עריכת פרופיל'),n,row,h('p',{}),h('button',{class:'pri',onclick:safe(async()=>{await api('/api/me','PUT',{name:n.value,av:pick});me=(await api('/api/me')).me;toast('נשמר');render()})},'שמור')):h('button',{onclick:()=>report('user',id,d.user.name,$('#app'))},'🚩 דווח על משתמש'),
+    h('h3',{},'פעילות'),...(d.activity.length?d.activity.map(a=>h('div',{class:'card'},(a.k==='comment'?'💬 ':'📝 הציע: ')+a.t,h('div',{class:'mut'},fmt(a.created)))):[h('div',{class:'mut'},'אין פעילות עדיין')]));
+}
+async function vAdmin(){
+  const tab=view.x||'dash',T=[['dash','לוח בקרה'],['new','פרסום חדש'],['sugg','הצעות'],['rep','דיווחים'],['usr','משתמשים']],w=h('div');
+  w.append(h('div',{class:'chips'},T.map(([k,l])=>h('button',{class:'chip '+(tab===k?'on':''),onclick:()=>go('admin',k)},l))));
+  if(tab==='dash'){const s=await api('/api/admin/stats');
+    w.append(h('div',{class:'grid'},[['משתמשים',s.users],['פרסומים',s.posts],['תגובות',s.comments],['לייקים',s.likes],['ממתינות לאישור',s.pending],['דיווחים פתוחים',s.reports]].map(([l,n])=>h('div',{class:'stat'},h('b',{},n),l))));
+    const m=h('input',{placeholder:'הודעה חשובה לכל המשתמשים',maxlength:200});w.append(h('div',{class:'card'},h('b',{},'עדכון מהמנהלים'),m,h('button',{class:'pri',onclick:safe(async()=>{await api('/api/admin/notify','POST',{text:m.value});m.value='';toast('נשלח')})},'שלח התראה לכולם')),h('h3',{},'פרסומים אחרונים'),feed({}))}
+  if(tab==='new'){w.append(composer({title:'פוסט רשמי חדש',url:'/api/posts',method:'POST',btn:'פרסם',ok:'פורסם',done:()=>go('home')}),h('p',{class:'mut'},'לעריכה או מחיקה של פוסט קיים, גש אליו בעמוד הבית.'))}
+  if(tab==='sugg'){const l=await api('/api/admin/suggestions');w.append(...(l.length?l.map(s=>h('div',{class:'card'},h('b',{},s.title),' ',h('span',{class:'tag'},s.cat),h('div',{class:'mut'},'מאת '+s.name+' · '+fmt(s.created)),h('div',{style:'white-space:pre-wrap'},s.body),mediaEl(s.media_id),
+    h('div',{class:'row'},h('button',{class:'pri',onclick:safe(async()=>{await api('/api/admin/suggestions/'+s.id+'/approve','POST');render()})},'אשר ופרסם'),h('button',{class:'dng',onclick:safe(async()=>{await api('/api/admin/suggestions/'+s.id+'/reject','POST');render()})},'דחה')))):[h('div',{class:'card mut'},'אין הצעות ממתינות')]))}
+  if(tab==='rep'){const l=await api('/api/admin/reports');w.append(...(l.length?l.map(r=>h('div',{class:'card'},h('b',{},{post:'פוסט',comment:'תגובה',user:'משתמש'}[r.type]),' · '+r.reason,h('div',{class:'mut'},'דווח ע"י '+r.reporter+' · '+fmt(r.created)),h('div',{},'"'+r.label+'"'),
+    h('div',{class:'row'},r.type!=='user'?h('button',{class:'dng',onclick:safe(async()=>{await api('/api/admin/reports/'+r.id+'/remove','POST');render()})},'הסר תוכן'):h('button',{class:'dng',onclick:safe(async()=>{await api('/api/admin/reports/'+r.id+'/ban','POST');render()})},'חסום משתמש'),h('button',{onclick:safe(async()=>{await api('/api/admin/reports/'+r.id+'/ignore','POST');render()})},'התעלם')))):[h('div',{class:'card mut'},'אין דיווחים לטיפול')]))}
+  if(tab==='usr'){const l=await api('/api/admin/users');w.append(...l.map(u=>h('div',{class:'card row'},av(u.av),h('b',{},u.name),u.role==='admin'?h('span',{class:'tag'},'מנהל'):null,u.banned?h('span',{class:'tag'},'חסום'):null,u.role==='admin'?null:h('button',{class:u.banned?'':'dng',style:'margin-inline-start:auto',onclick:safe(async()=>{await api('/api/admin/users/'+u.id+'/'+(u.banned?'unban':'ban'),'POST');render()})},u.banned?'שחרר חסימה':'חסום'))))}
+  return w;
+}
+boot();
+</script>
+</body>
+</html>
